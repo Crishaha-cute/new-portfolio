@@ -3,8 +3,10 @@ import { TooltipProvider } from '@/src/components/ui/tooltip';
 import { Navbar } from '@/src/components/layout/Navbar';
 import { HeroSection } from '@/src/components/sections/HeroSection';
 import { ProjectsSection } from '@/src/components/sections/ProjectsSection';
-import { SectionAnchorScaffolds } from '@/src/components/sections/SectionAnchorScaffolds';
-import { navItems } from '@/src/data/site';
+import { JourneySection } from '@/src/components/sections/JourneySection';
+import { AboutSection } from '@/src/components/sections/AboutSection';
+import { SectionScaffold } from '@/src/components/sections/SectionAnchorScaffolds';
+import { navItems, upcomingSectionScaffolds } from '@/src/data/site';
 import { useActiveSection } from '@/src/hooks/useActiveSection';
 import type { SectionId } from '@/src/types/portfolio';
 
@@ -35,10 +37,13 @@ export default function App() {
 
         <Navbar activeSection={activeSection} onNavigate={handleNavigate} />
 
-        <main id="main-content">
+        <main id="main-content" className="pb-20">
           <HeroSection onNavigate={handleNavigate} />
           <ProjectsSection />
-          <SectionAnchorScaffolds />
+          <JourneySection />
+          <SectionScaffold {...upcomingSectionScaffolds.stack} />
+          <AboutSection />
+          <SectionScaffold {...upcomingSectionScaffolds.contact} />
         </main>
       </div>
     </TooltipProvider>

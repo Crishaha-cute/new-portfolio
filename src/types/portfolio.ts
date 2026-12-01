@@ -69,10 +69,13 @@ export interface FeaturedProject {
 
 export interface JourneyMilestone {
   id: string;
+  index: string;
   period: string;
   title: string;
   organization?: string;
   description: string;
+  focusPoints?: string[];
+  isDatePlaceholder?: boolean;
 }
 
 export interface TechCategory {

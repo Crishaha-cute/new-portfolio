@@ -69,33 +69,19 @@ export const socialLinks: SocialLink[] = [
   },
 ];
 
-export const upcomingSectionScaffolds = [
-  {
-    id: 'journey' as const,
-    index: '02',
-    title: 'Journey',
-    summary:
-      'Academic background at NEMSU and personal software development milestones — scheduled for Phase 3.',
-  },
-  {
+export const upcomingSectionScaffolds = {
+  stack: {
     id: 'stack' as const,
     index: '03',
     title: 'Technology Stack',
     summary:
       'Frontend, backend, database, tooling, and AI technologies — scheduled for Phase 4.',
   },
-  {
-    id: 'about' as const,
-    index: '04',
-    title: 'About',
-    summary:
-      'Personal background, interests, and approach to learning software development — scheduled for Phase 3.',
-  },
-  {
+  contact: {
     id: 'contact' as const,
     index: '05',
     title: 'Contact',
     summary:
       'Direct contact form interface and profile links — scheduled for Phase 5.',
   },
-] as const;
+} as const;
