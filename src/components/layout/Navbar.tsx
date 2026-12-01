@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { motion, useScroll, useSpring } from 'motion/react';
 import { Menu } from 'lucide-react';
 import { navItems, personalInfo } from '@/src/data/site';
 import type { SectionId } from '@/src/types/portfolio';
+import type { Theme } from '@/src/hooks/useTheme';
 import { cn } from '@/src/lib/utils';
 import { Button } from '@/src/components/ui/button';
 import {
@@ -13,17 +15,39 @@ import {
   SheetTrigger,
 } from '@/src/components/ui/sheet';
 import { Separator } from '@/src/components/ui/separator';
+import { ThemeToggle } from '@/src/components/layout/ThemeToggle';
 
 interface NavbarProps {
   activeSection: SectionId;
   onNavigate: (sectionId: SectionId) => void;
+  theme: Theme;
+  onToggleTheme: () => void;
 }
 
-const primaryNavItems = navItems.filter((item) => item.id !== 'contact');
-const contactNavItem = navItems.find((item) => item.id === 'contact')!;
-
-export function Navbar({ activeSection, onNavigate }: NavbarProps) {
+export function Navbar({
+  activeSection,
+  onNavigate,
+  theme,
+  onToggleTheme,
+}: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 260,
+    damping: 32,
+    restDelta: 0.001,
+  });
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 12);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const handleLinkClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -35,7 +59,14 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-background/90 backdrop-blur-sm">
+    <header
+      className={cn(
+        'sticky top-0 z-40 w-full border-b transition-colors duration-200',
+        isScrolled
+          ? 'border-border bg-background/95 backdrop-blur-md'
+          : 'border-border/60 bg-background/85 backdrop-blur-sm'
+      )}
+    >
       <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-8 px-5 sm:px-8">
         {/* Zone 1: Single-line brand wordmark */}
         <a
@@ -46,12 +77,12 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           {personalInfo.shortName}
         </a>
 
-        {/* Zone 2: Clean single-line desktop navigation links */}
+        {/* Zone 2: Clean single-line desktop navigation links with animated active underline */}
         <nav
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-7"
         >
-          {primaryNavItems.map((item) => {
+          {navItems.map((item) => {
             const isActive = activeSection === item.id;
             return (
               <a
@@ -60,41 +91,33 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                 onClick={(e) => handleLinkClick(e, item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'relative py-1 text-sm transition-colors duration-150 whitespace-nowrap shrink-0',
+                  'relative py-1.5 text-sm transition-colors duration-150 whitespace-nowrap shrink-0',
                   isActive
                     ? 'font-medium text-foreground'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
                 {item.label}
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'absolute inset-x-0 -bottom-0.5 h-px bg-foreground transition-transform duration-150 origin-left',
-                    isActive ? 'scale-x-100' : 'scale-x-0'
-                  )}
-                />
+                {isActive && (
+                  <motion.span
+                    layoutId="navbar-active-indicator"
+                    aria-hidden="true"
+                    transition={{
+                      type: 'spring',
+                      stiffness: 420,
+                      damping: 36,
+                    }}
+                    className="absolute inset-x-0 -bottom-0.5 h-[1.5px] bg-foreground"
+                  />
+                )}
               </a>
             );
           })}
         </nav>
 
-        {/* Zone 3: Single primary action (desktop) & mobile drawer trigger */}
-        <div className="flex items-center shrink-0">
-          <Button
-            asChild
-            variant={activeSection === 'contact' ? 'default' : 'outline'}
-            size="sm"
-            className="hidden md:inline-flex h-9 px-4 text-xs font-medium"
-          >
-            <a
-              href={contactNavItem.href}
-              onClick={(e) => handleLinkClick(e, 'contact')}
-              aria-current={activeSection === 'contact' ? 'page' : undefined}
-            >
-              {contactNavItem.label}
-            </a>
-          </Button>
+        {/* Zone 3: Theme toggle action + mobile navigation drawer trigger */}
+        <div className="flex items-center gap-1 shrink-0">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
 
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
@@ -144,13 +167,28 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                   })}
                 </nav>
               </div>
-              <div className="border-t border-border pt-4 text-xs text-muted-foreground">
-                {personalInfo.subtitle} · {personalInfo.universityShort}
+
+              <div className="space-y-3 border-t border-border pt-4">
+                <ThemeToggle
+                  theme={theme}
+                  onToggle={onToggleTheme}
+                  showLabel
+                />
+                <p className="px-1 text-xs text-muted-foreground">
+                  {personalInfo.subtitle} · {personalInfo.universityShort}
+                </p>
               </div>
             </SheetContent>
           </Sheet>
         </div>
       </div>
+
+      {/* Subtle compositor-only reading progress hairline */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX }}
+        className="h-[1.5px] w-full origin-left bg-accent/80"
+      />
     </header>
   );
 }

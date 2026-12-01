@@ -105,7 +105,7 @@ function DungeonZeroSchematic() {
   return (
     <div
       aria-hidden="true"
-      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#111114] p-5 sm:p-6 text-[#fafafa]"
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#111114] dark:bg-[#0d0d11] p-5 sm:p-6 text-[#fafafa]"
     >
       <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-3">
         <span className="font-display text-xs font-semibold tracking-[-0.01em] text-white">

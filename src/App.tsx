@@ -1,4 +1,5 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
+import { MotionConfig } from 'motion/react';
 import { TooltipProvider } from '@/src/components/ui/tooltip';
 import { Navbar } from '@/src/components/layout/Navbar';
 import { HeroSection } from '@/src/components/sections/HeroSection';
@@ -10,14 +11,13 @@ import { ContactSection } from '@/src/components/sections/ContactSection';
 import { Footer } from '@/src/components/layout/Footer';
 import { navItems } from '@/src/data/site';
 import { useActiveSection } from '@/src/hooks/useActiveSection';
+import { useTheme } from '@/src/hooks/useTheme';
 import type { SectionId } from '@/src/types/portfolio';
 
 export default function App() {
-  const sectionIds = useMemo(
-    () => navItems.map((item) => item.id),
-    []
-  );
+  const sectionIds = useMemo(() => navItems.map((item) => item.id), []);
   const activeSection = useActiveSection(sectionIds);
+  const { theme, toggleTheme } = useTheme();
 
   const handleNavigate = useCallback((sectionId: SectionId) => {
     const target = document.getElementById(sectionId);
@@ -32,29 +32,48 @@ export default function App() {
     window.history.replaceState(null, '', '#home');
   }, []);
 
+  useEffect(() => {
+    const rawHash = window.location.hash.replace('#', '') as SectionId;
+    if (rawHash && sectionIds.includes(rawHash)) {
+      const target = document.getElementById(rawHash);
+      if (target) {
+        window.requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    }
+  }, [sectionIds]);
+
   return (
-    <TooltipProvider delayDuration={200}>
-      <div className="flex min-h-screen flex-col bg-background text-foreground">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
-        >
-          Skip to main content
-        </a>
+    <MotionConfig reducedMotion="user">
+      <TooltipProvider delayDuration={200}>
+        <div className="flex min-h-screen flex-col bg-background text-foreground transition-colors duration-200">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+          >
+            Skip to main content
+          </a>
 
-        <Navbar activeSection={activeSection} onNavigate={handleNavigate} />
+          <Navbar
+            activeSection={activeSection}
+            onNavigate={handleNavigate}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+          />
 
-        <main id="main-content" className="flex-1">
-          <HeroSection onNavigate={handleNavigate} />
-          <ProjectsSection />
-          <JourneySection />
-          <TechStackSection />
-          <AboutSection />
-          <ContactSection />
-        </main>
+          <main id="main-content" className="flex-1">
+            <HeroSection onNavigate={handleNavigate} />
+            <ProjectsSection />
+            <JourneySection />
+            <TechStackSection />
+            <AboutSection />
+            <ContactSection />
+          </main>
 
-        <Footer onBackToTop={handleBackToTop} />
-      </div>
-    </TooltipProvider>
+          <Footer onBackToTop={handleBackToTop} />
+        </div>
+      </TooltipProvider>
+    </MotionConfig>
   );
 }

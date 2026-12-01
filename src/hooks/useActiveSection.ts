@@ -18,8 +18,7 @@ export function useActiveSection(sectionIds: SectionId[]): SectionId {
         const visibleEntries = entries
           .filter((entry) => entry.isIntersecting)
           .sort(
-            (a, b) =>
-              a.boundingClientRect.top - b.boundingClientRect.top
+            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top
           );
 
         if (visibleEntries.length > 0) {
@@ -28,14 +27,34 @@ export function useActiveSection(sectionIds: SectionId[]): SectionId {
         }
       },
       {
-        rootMargin: '-25% 0px -55% 0px',
+        rootMargin: '-22% 0px -52% 0px',
         threshold: 0,
       }
     );
 
     elements.forEach((el) => observer.observe(el));
 
-    return () => observer.disconnect();
+    const handleBoundaryScroll = () => {
+      const scrollY = window.scrollY;
+      if (scrollY < 40) {
+        setActiveSection(sectionIds[0] ?? 'home');
+        return;
+      }
+
+      const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll > 0 && scrollY >= maxScroll - 40) {
+        setActiveSection(sectionIds[sectionIds.length - 1] ?? 'contact');
+      }
+    };
+
+    window.addEventListener('scroll', handleBoundaryScroll, { passive: true });
+    handleBoundaryScroll();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', handleBoundaryScroll);
+    };
   }, [sectionIds]);
 
   return activeSection;
