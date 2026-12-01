@@ -78,8 +78,13 @@ export interface JourneyMilestone {
   isDatePlaceholder?: boolean;
 }
 
+export type TechCategoryIcon = 'frontend' | 'backend' | 'database' | 'ai';
+
 export interface TechCategory {
   id: string;
+  index: string;
   title: string;
+  description: string;
+  icon: TechCategoryIcon;
   items: string[];
 }

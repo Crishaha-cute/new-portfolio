@@ -4,6 +4,7 @@ import { Navbar } from '@/src/components/layout/Navbar';
 import { HeroSection } from '@/src/components/sections/HeroSection';
 import { ProjectsSection } from '@/src/components/sections/ProjectsSection';
 import { JourneySection } from '@/src/components/sections/JourneySection';
+import { TechStackSection } from '@/src/components/sections/TechStackSection';
 import { AboutSection } from '@/src/components/sections/AboutSection';
 import { SectionScaffold } from '@/src/components/sections/SectionAnchorScaffolds';
 import { navItems, upcomingSectionScaffolds } from '@/src/data/site';
@@ -41,7 +42,7 @@ export default function App() {
           <HeroSection onNavigate={handleNavigate} />
           <ProjectsSection />
           <JourneySection />
-          <SectionScaffold {...upcomingSectionScaffolds.stack} />
+          <TechStackSection />
           <AboutSection />
           <SectionScaffold {...upcomingSectionScaffolds.contact} />
         </main>

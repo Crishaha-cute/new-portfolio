@@ -70,13 +70,6 @@ export const socialLinks: SocialLink[] = [
 ];
 
 export const upcomingSectionScaffolds = {
-  stack: {
-    id: 'stack' as const,
-    index: '03',
-    title: 'Technology Stack',
-    summary:
-      'Frontend, backend, database, tooling, and AI technologies — scheduled for Phase 4.',
-  },
   contact: {
     id: 'contact' as const,
     index: '05',
