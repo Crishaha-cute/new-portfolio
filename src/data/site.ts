@@ -69,12 +69,15 @@ export const socialLinks: SocialLink[] = [
   },
 ];
 
-export const upcomingSectionScaffolds = {
-  contact: {
-    id: 'contact' as const,
-    index: '05',
-    title: 'Contact',
-    summary:
-      'Direct contact form interface and profile links — scheduled for Phase 5.',
-  },
-} as const;
+/**
+ * Optional contact email & backend endpoint configuration.
+ * Leave `email` undefined until you want to publish an email address.
+ * Leave `formEndpoint` undefined until a real email/form backend is connected.
+ */
+export const contactConfig: {
+  email?: string;
+  formEndpoint?: string;
+} = {
+  // email: 'hello@crismanzano.dev',
+  // formEndpoint: 'https://...',
+};
