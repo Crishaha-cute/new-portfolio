@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import {
   ArrowUpRight,
   Check,
@@ -45,9 +45,9 @@ export function ContactSection() {
   const [errors, setErrors] = useState<ContactFormErrors>({});
   const [unconnectedNoticeVisible, setUnconnectedNoticeVisible] =
     useState(false);
-  const [copiedDraft, setCopiedDraft] = useState(false);
-
-  const isServiceConnected = Boolean(contactConfig.formEndpoint);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>(
+    'idle'
+  );
 
   const validate = (data: ContactFormValues): ContactFormErrors => {
     const nextErrors: ContactFormErrors = {};
@@ -76,8 +76,8 @@ export function ContactSection() {
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
-    if (copiedDraft) {
-      setCopiedDraft(false);
+    if (copyState !== 'idle') {
+      setCopyState('idle');
     }
   };
 
@@ -91,9 +91,7 @@ export function ContactSection() {
     }
 
     setErrors({});
-    if (!isServiceConnected) {
-      setUnconnectedNoticeVisible(true);
-    }
+    setUnconnectedNoticeVisible(true);
   };
 
   const handleCopyDraft = async () => {
@@ -105,11 +103,24 @@ export function ContactSection() {
     ].join('\n');
 
     try {
-      await navigator.clipboard.writeText(draft);
-      setCopiedDraft(true);
-      window.setTimeout(() => setCopiedDraft(false), 2500);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(draft);
+      } else {
+        const helper = document.createElement('textarea');
+        helper.value = draft;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        const copied = document.execCommand('copy');
+        document.body.removeChild(helper);
+        if (!copied) throw new Error('Clipboard copy unavailable');
+      }
+      setCopyState('copied');
+      window.setTimeout(() => setCopyState('idle'), 2500);
     } catch {
-      setCopiedDraft(false);
+      setCopyState('failed');
     }
   };
 
@@ -122,7 +133,7 @@ export function ContactSection() {
       <div className="border-t border-border pt-14 sm:pt-16">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14 items-start">
           {/* Left column: Contact intro, profile links, optional email */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -204,10 +215,10 @@ export function ContactSection() {
                 </>
               )}
             </p>
-          </motion.div>
+          </m.div>
 
           {/* Right column: Contact form */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -215,22 +226,20 @@ export function ContactSection() {
             className="lg:col-span-7"
           >
             <div className="rounded-lg border border-border bg-card p-6 sm:p-8">
-              {!isServiceConnected && (
-                <div className="mb-6 flex items-start gap-3 rounded-md border border-border bg-secondary/50 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-                  <Info
-                    className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
-                    aria-hidden="true"
-                  />
-                  <p>
-                    <span className="font-medium text-foreground">
-                      Form not yet connected:
-                    </span>{' '}
-                    No email or backend submission service is configured yet.
-                    You can still validate your message here and copy the draft
-                    to send directly.
-                  </p>
-                </div>
-              )}
+              <div className="mb-6 flex items-start gap-3 rounded-md border border-border bg-secondary/50 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+                <Info
+                  className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
+                  aria-hidden="true"
+                />
+                <p>
+                  <span className="font-medium text-foreground">
+                    Form not yet connected:
+                  </span>{' '}
+                  No email or backend submission service is configured yet. You
+                  can still validate your message here and copy the draft to
+                  send directly.
+                </p>
+              </div>
 
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -254,7 +263,8 @@ export function ContactSection() {
                     {errors.name && (
                       <p
                         id="contact-name-error"
-                        className="text-xs font-medium text-accent"
+                        role="alert"
+                        className="text-xs font-medium text-destructive"
                       >
                         {errors.name}
                       </p>
@@ -281,7 +291,8 @@ export function ContactSection() {
                     {errors.email && (
                       <p
                         id="contact-email-error"
-                        className="text-xs font-medium text-accent"
+                        role="alert"
+                        className="text-xs font-medium text-destructive"
                       >
                         {errors.email}
                       </p>
@@ -308,7 +319,8 @@ export function ContactSection() {
                   {errors.subject && (
                     <p
                       id="contact-subject-error"
-                      className="text-xs font-medium text-accent"
+                      role="alert"
+                      className="text-xs font-medium text-destructive"
                     >
                       {errors.subject}
                     </p>
@@ -333,7 +345,8 @@ export function ContactSection() {
                   {errors.message && (
                     <p
                       id="contact-message-error"
-                      className="text-xs font-medium text-accent"
+                      role="alert"
+                      className="text-xs font-medium text-destructive"
                     >
                       {errors.message}
                     </p>
@@ -346,9 +359,7 @@ export function ContactSection() {
                   </Button>
 
                   <span className="text-xs text-muted-foreground">
-                    {isServiceConnected
-                      ? 'Direct delivery enabled'
-                      : 'Delivery endpoint not configured'}
+                    Delivery endpoint not configured
                   </span>
                 </div>
 
@@ -364,20 +375,17 @@ export function ContactSection() {
                     <p className="mt-1">
                       This portfolio does not currently have a backend email
                       service configured, so nothing was transmitted. You can
-                      copy your formatted draft below or connect an endpoint in{' '}
-                      <span className="font-mono text-[11px] text-foreground">
-                        src/data/site.ts
-                      </span>
-                      .
+                      copy your formatted draft below or connect an email
+                      endpoint when ready.
                     </p>
-                    <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
                         onClick={handleCopyDraft}
                       >
-                        {copiedDraft ? (
+                        {copyState === 'copied' ? (
                           <>
                             <Check className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Draft Copied</span>
@@ -389,12 +397,19 @@ export function ContactSection() {
                           </>
                         )}
                       </Button>
+
+                      {copyState === 'failed' && (
+                        <span className="text-xs text-destructive">
+                          Clipboard access was blocked — select and copy your
+                          message from the fields above.
+                        </span>
+                      )}
                     </div>
                   </div>
                 )}
               </form>
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </div>
     </section>

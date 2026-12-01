@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { personalInfo } from '@/src/data/site';
 import { aboutHighlights, aboutSecondaryNote } from '@/src/data/journey';
 
@@ -14,7 +14,7 @@ export function AboutSection() {
       <div className="border-t border-border pt-14 sm:pt-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14 items-start">
           {/* Left editorial introduction */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -38,10 +38,10 @@ export function AboutSection() {
             <p className="mt-5 max-w-[60ch] text-[15px] leading-[1.75] text-muted-foreground">
               {aboutSecondaryNote}
             </p>
-          </motion.div>
+          </m.div>
 
           {/* Right structured factual summary */}
-          <motion.aside
+          <m.aside
             aria-label="Academic and personal details"
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -64,7 +64,7 @@ export function AboutSection() {
                 </div>
               ))}
             </dl>
-          </motion.aside>
+          </m.aside>
         </div>
       </div>
     </section>

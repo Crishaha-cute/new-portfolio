@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react';
-import { MotionConfig } from 'motion/react';
+import { domMax, LazyMotion, MotionConfig } from 'motion/react';
 import { TooltipProvider } from '@/src/components/ui/tooltip';
 import { Navbar } from '@/src/components/layout/Navbar';
 import { HeroSection } from '@/src/components/sections/HeroSection';
@@ -46,34 +46,36 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <TooltipProvider delayDuration={200}>
-        <div className="flex min-h-screen flex-col bg-background text-foreground transition-colors duration-200">
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
-          >
-            Skip to main content
-          </a>
+      <LazyMotion features={domMax} strict>
+        <TooltipProvider delayDuration={200}>
+          <div className="flex min-h-screen flex-col bg-background text-foreground transition-colors duration-200">
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+            >
+              Skip to main content
+            </a>
 
-          <Navbar
-            activeSection={activeSection}
-            onNavigate={handleNavigate}
-            theme={theme}
-            onToggleTheme={toggleTheme}
-          />
+            <Navbar
+              activeSection={activeSection}
+              onNavigate={handleNavigate}
+              theme={theme}
+              onToggleTheme={toggleTheme}
+            />
 
-          <main id="main-content" className="flex-1">
-            <HeroSection onNavigate={handleNavigate} />
-            <ProjectsSection />
-            <JourneySection />
-            <TechStackSection />
-            <AboutSection />
-            <ContactSection />
-          </main>
+            <main id="main-content" className="flex-1">
+              <HeroSection onNavigate={handleNavigate} />
+              <ProjectsSection />
+              <JourneySection />
+              <TechStackSection />
+              <AboutSection />
+              <ContactSection />
+            </main>
 
-          <Footer onBackToTop={handleBackToTop} />
-        </div>
-      </TooltipProvider>
+            <Footer onBackToTop={handleBackToTop} />
+          </div>
+        </TooltipProvider>
+      </LazyMotion>
     </MotionConfig>
   );
 }

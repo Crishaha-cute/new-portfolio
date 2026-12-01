@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { motion, useScroll, useSpring } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { m, useScroll, useSpring } from 'motion/react';
 import { Menu } from 'lucide-react';
 import { navItems, personalInfo } from '@/src/data/site';
 import type { SectionId } from '@/src/types/portfolio';
@@ -32,6 +32,7 @@ export function Navbar({
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const pendingMobileTargetRef = useRef<SectionId | null>(null);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -49,13 +50,25 @@ export function Navbar({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleLinkClick = (
+  const handleDesktopLinkClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
     sectionId: SectionId
   ) => {
     event.preventDefault();
     onNavigate(sectionId);
+  };
+
+  const handleMobileLinkClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    sectionId: SectionId
+  ) => {
+    event.preventDefault();
+    pendingMobileTargetRef.current = sectionId;
     setMobileOpen(false);
+    window.setTimeout(() => {
+      onNavigate(sectionId);
+      pendingMobileTargetRef.current = null;
+    }, 180);
   };
 
   return (
@@ -71,7 +84,7 @@ export function Navbar({
         {/* Zone 1: Single-line brand wordmark */}
         <a
           href="#home"
-          onClick={(e) => handleLinkClick(e, 'home')}
+          onClick={(e) => handleDesktopLinkClick(e, 'home')}
           className="font-display text-base font-semibold tracking-[-0.02em] text-foreground transition-opacity duration-150 hover:opacity-75 whitespace-nowrap shrink-0"
         >
           {personalInfo.shortName}
@@ -88,7 +101,7 @@ export function Navbar({
               <a
                 key={item.id}
                 href={item.href}
-                onClick={(e) => handleLinkClick(e, item.id)}
+                onClick={(e) => handleDesktopLinkClick(e, item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
                   'relative py-1.5 text-sm transition-colors duration-150 whitespace-nowrap shrink-0',
@@ -99,7 +112,7 @@ export function Navbar({
               >
                 {item.label}
                 {isActive && (
-                  <motion.span
+                  <m.span
                     layoutId="navbar-active-indicator"
                     aria-hidden="true"
                     transition={{
@@ -130,7 +143,15 @@ export function Navbar({
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="justify-between">
+            <SheetContent
+              side="right"
+              className="justify-between"
+              onCloseAutoFocus={(event) => {
+                if (pendingMobileTargetRef.current) {
+                  event.preventDefault();
+                }
+              }}
+            >
               <div>
                 <SheetHeader className="pb-5">
                   <SheetTitle>{personalInfo.name}</SheetTitle>
@@ -147,7 +168,7 @@ export function Navbar({
                       <a
                         key={item.id}
                         href={item.href}
-                        onClick={(e) => handleLinkClick(e, item.id)}
+                        onClick={(e) => handleMobileLinkClick(e, item.id)}
                         aria-current={isActive ? 'page' : undefined}
                         className={cn(
                           'flex min-h-[44px] items-center justify-between rounded-md px-3 text-sm transition-colors duration-150 whitespace-nowrap',
@@ -184,7 +205,7 @@ export function Navbar({
       </div>
 
       {/* Subtle compositor-only reading progress hairline */}
-      <motion.div
+      <m.div
         aria-hidden="true"
         style={{ scaleX }}
         className="h-[1.5px] w-full origin-left bg-accent/80"

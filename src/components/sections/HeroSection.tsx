@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { ArrowDownRight, ArrowUpRight, Github, Globe } from 'lucide-react';
 import { personalInfo, socialLinks } from '@/src/data/site';
 import type { SectionId } from '@/src/types/portfolio';
@@ -33,7 +33,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
     >
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14 items-start">
         {/* Left editorial column: Identity, role, introduction, actions */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: easeEditorial }}
@@ -128,10 +128,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               })}
             </div>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Right architectural profile card: strictly verified details, hairline structure */}
-        <motion.aside
+        <m.aside
           aria-label="Developer profile overview"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -189,7 +189,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               </p>
             </div>
           </div>
-        </motion.aside>
+        </m.aside>
       </div>
     </section>
   );

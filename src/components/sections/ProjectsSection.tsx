@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { motion } from 'motion/react';
+import { lazy, Suspense, useState } from 'react';
+import { m } from 'motion/react';
 import { ArrowUpRight, Github } from 'lucide-react';
 import { featuredProjects } from '@/src/data/projects';
 import type { FeaturedProject } from '@/src/types/portfolio';
@@ -11,7 +11,12 @@ import {
   TooltipTrigger,
 } from '@/src/components/ui/tooltip';
 import { ProjectPreview } from '@/src/components/projects/ProjectPreview';
-import { ProjectDetailDialog } from '@/src/components/projects/ProjectDetailDialog';
+
+const ProjectDetailDialog = lazy(() =>
+  import('@/src/components/projects/ProjectDetailDialog').then((mod) => ({
+    default: mod.ProjectDetailDialog,
+  }))
+);
 
 const easeEditorial: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const MAX_INLINE_FEATURES = 4;
@@ -62,7 +67,7 @@ export function ProjectsSection() {
           );
 
           return (
-            <motion.article
+            <m.article
               key={project.id}
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -245,6 +250,8 @@ export function ProjectsSection() {
                         <TooltipTrigger asChild>
                           <span
                             tabIndex={0}
+                            role="note"
+                            aria-label={`${project.name} repository link pending`}
                             className="inline-flex h-11 items-center gap-2 rounded-md border border-border/70 px-4 text-xs text-muted-foreground cursor-default"
                           >
                             <Github className="h-3.5 w-3.5" aria-hidden="true" />
@@ -259,19 +266,23 @@ export function ProjectsSection() {
                   </div>
                 </div>
               </div>
-            </motion.article>
+            </m.article>
           );
         })}
       </div>
 
-      {/* Editorial project detail modal */}
-      <ProjectDetailDialog
-        project={selectedProject}
-        open={selectedProject !== null}
-        onOpenChange={(open) => {
-          if (!open) setSelectedProject(null);
-        }}
-      />
+      {/* Editorial project detail modal (lazy-loaded on interaction) */}
+      {selectedProject !== null && (
+        <Suspense fallback={null}>
+          <ProjectDetailDialog
+            project={selectedProject}
+            open
+            onOpenChange={(open) => {
+              if (!open) setSelectedProject(null);
+            }}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

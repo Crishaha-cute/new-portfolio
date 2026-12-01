@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { Moon, Sun } from 'lucide-react';
 import type { Theme } from '@/src/hooks/useTheme';
 import { Button } from '@/src/components/ui/button';
@@ -42,7 +42,7 @@ export function ThemeToggle({
       <span className="relative flex h-4 w-4 items-center justify-center">
         <AnimatePresence mode="wait" initial={false}>
           {isDark ? (
-            <motion.span
+            <m.span
               key="sun"
               initial={{ opacity: 0, rotate: -35, scale: 0.8 }}
               animate={{ opacity: 1, rotate: 0, scale: 1 }}
@@ -51,9 +51,9 @@ export function ThemeToggle({
               className="inline-flex items-center justify-center"
             >
               <Sun className="h-4 w-4" aria-hidden="true" />
-            </motion.span>
+            </m.span>
           ) : (
-            <motion.span
+            <m.span
               key="moon"
               initial={{ opacity: 0, rotate: 35, scale: 0.8 }}
               animate={{ opacity: 1, rotate: 0, scale: 1 }}
@@ -62,7 +62,7 @@ export function ThemeToggle({
               className="inline-flex items-center justify-center"
             >
               <Moon className="h-4 w-4" aria-hidden="true" />
-            </motion.span>
+            </m.span>
           )}
         </AnimatePresence>
       </span>
