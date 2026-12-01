@@ -71,13 +71,6 @@ export const socialLinks: SocialLink[] = [
 
 export const upcomingSectionScaffolds = [
   {
-    id: 'projects' as const,
-    index: '01',
-    title: 'Featured Projects',
-    summary:
-      'Selected builds including LearnMate AI, SuroyBrew, and Dungeon Zero — scheduled for Phase 2.',
-  },
-  {
     id: 'journey' as const,
     index: '02',
     title: 'Journey',

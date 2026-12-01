@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { TooltipProvider } from '@/src/components/ui/tooltip';
 import { Navbar } from '@/src/components/layout/Navbar';
 import { HeroSection } from '@/src/components/sections/HeroSection';
+import { ProjectsSection } from '@/src/components/sections/ProjectsSection';
 import { SectionAnchorScaffolds } from '@/src/components/sections/SectionAnchorScaffolds';
 import { navItems } from '@/src/data/site';
 import { useActiveSection } from '@/src/hooks/useActiveSection';
@@ -36,6 +37,7 @@ export default function App() {
 
         <main id="main-content">
           <HeroSection onNavigate={handleNavigate} />
+          <ProjectsSection />
           <SectionAnchorScaffolds />
         </main>
       </div>

@@ -43,19 +43,28 @@ export interface PersonalInfo {
   profileFacts: ProfileFact[];
 }
 
+export type ProjectPreviewVariant = 'learnmate' | 'suroybrew' | 'dungeon-zero';
+
 export interface FeaturedProject {
   id: string;
+  index: string;
   name: string;
   category: string;
   status: string;
   description: string;
+  extendedDescription?: string;
   technologies: string[];
+  technologiesHeading: string;
   features: string[];
-  featuresHeading?: string;
+  featuresHeading: string;
+  previewVariant: ProjectPreviewVariant;
+  previewCaption: string;
   liveUrl?: string;
   githubUrl?: string;
   imageUrl?: string;
+  imageAlt?: string;
   isPlaceholder?: boolean;
+  placeholderNote?: string;
 }
 
 export interface JourneyMilestone {
